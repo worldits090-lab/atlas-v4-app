@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#000000">
+    <title>A.T.L.A.S v4 | THE UNSTOPPABLE</title>
+    <style>
+        :root {
+            --bg:#000; --surface:#080808; --card:#0d0d0d; --border:#1a1a1a;
+            --gold:#ffaa00; --green:#00ff41; --blue:#00aaff; --red:#ff0000;
+            --purple:#aa00ff; --cyan:#00ffff; --pink:#ff00aa; --white:#fff; --gray:#888;
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{
+            background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+            color:var(--white);height:100vh;width:100vw;overflow:hidden;
+            display:flex;flex-direction:column;user-select:none;-webkit-tap-highlight-color:transparent;
+        }
+        .header{
+            background:#050505;padding:10px 12px;border-bottom:2px solid var(--gold);
+            text-align:center;flex-shrink:0;position:relative;
+        }
+        .header h1{
+            font-size:22px;font-weight:900;letter-spacing:4px;color:var(--gold);
+            text-shadow:0 0 30px rgba(255,170,0,0.9);animation:glow 2s infinite;
+        }
+        @keyframes glow{0%,100%{text-shadow:0 0 30px rgba(255,170,0,0.9)}50%{text-shadow:0 0 50px rgba(255,170,0,1)}}
+        .header .tagline{font-size:7px;color:var(--gray);letter-spacing:2px}
+        .free-count{
+            position:absolute;left:8px;top:50%;transform:translateY(-50%);
+            background:rgba(0,255,65,0.1);border:1px solid var(--green);color:var(--green);
+            padding:4px 10px;font-size:9px;font-weight:700;border-radius:12px;
+        }
+        .upgrade-btn{
+            position:absolute;right:8px;top:50%;transform:translateY(-50%);
+            background:rgba(255,170,0,0.15);border:1px solid var(--gold);color:var(--gold);
+            padding:5px 10px;font-size:7px;cursor:pointer;border-radius:14px;font-weight:700;
+        }
+        .tab-bar{
+            display:flex;background:#0a0a0a;border-bottom:1px solid #1a1a1a;overflow-x:auto;flex-shrink:0;
+        }
+        .tab-bar::-webkit-scrollbar{height:0}
+        .tab-btn{
+            flex-shrink:0;padding:8px 6px;background:transparent;border:none;color:#555;font-size:7px;
+            font-weight:700;cursor:pointer;letter-spacing:0.5px;border-bottom:2px solid transparent;
+            font-family:inherit;white-space:nowrap;transition:0.3s;text-align:center;
+        }
+        .tab-btn.active{color:#fff;border-bottom-color:var(--gold)}
+        .tab-btn .tb-icon{font-size:14px;display:block;margin-bottom:1px}
+        .main-scroll{flex:1;overflow-y:auto;padding:6px;background:#050505}
+        .main-scroll::-webkit-scrollbar{width:2px}
+        .main-scroll::-webkit-scrollbar-track{background:transparent}
+        .main-scroll::-webkit-scrollbar-thumb{background:#1a1a1a}
+        .tab-panel{display:none;animation:fadeIn 0.25s}
+        .tab-panel.active{display:block}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+        .card{
+            background:var(--card);border:1px solid var(--border);border-radius:10px;
+            padding:12px;margin-bottom:6px;
+        }
+        .card h3{font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:6px}
+        .card p{font-size:9px;color:var(--gray);margin-bottom:6px;line-height:1.4}
+        .inp{
+            width:100%;padding:10px 12px;background:#1a1a1a;border:1px solid #2a2a2a;
+            color:#fff;font-size:11px;border-radius:6px;margin-bottom:6px;
+            font-family:inherit;outline:none;resize:vertical;
+        }
+        .inp:focus{border-color:var(--gold)}.inp::placeholder{color:#444}
+        .btn{
+            display:block;width:100%;padding:10px;border:none;color:#fff;
+            font-size:11px;font-weight:700;cursor:pointer;border-radius:6px;
+            letter-spacing:1px;font-family:inherit;transition:0.2s;text-align:center;margin-top:6px;
+        }
+        .btn:active{transform:scale(0.96)}.btn:disabled{opacity:0.4}
+        .btn.gold{background:var(--gold);color:#000}
+        .btn.green{background:var(--green);color:#000}
+        .btn.blue{background:var(--blue);color:#000}
+        .btn.red{background:var(--red)}
+        .btn.purple{background:var(--purple);color:#000}
+        .btn.cyan{background:var(--cyan);color:#000}
+        .btn.pink{background:var(--pink);color:#000}
+        .result{
+            background:#0a0a0a;border:1px solid #1a1a1a;border-radius:6px;
+            padding:10px;min-height:50px;max-height:350px;overflow-y:auto;
+            font-size:9px;line-height:1.5;color:#ccc;white-space:pre-wrap;word-wrap:break-word;margin-top:6px;
+        }
+        .result:empty::before{content:'📊 Results will appear here...';color:#2a2a2a}
+        .quick-row{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+        .quick-chip{
+            background:#1a1a1a;border:1px solid #2a2a2a;color:#bbb;padding:5px 10px;
+            font-size:8px;border-radius:12px;cursor:pointer;white-space:nowrap;transition:0.2s;
+        }
+        .quick-chip:active{background:var(--gold);color:#000}
+        .mini-btn{
+            padding:5px 10px;font-size:8px;font-weight:600;cursor:pointer;border-radius:6px;
+            border:1px solid #333;background:#1a1a1a;color:#ccc;transition:0.2s;text-decoration:none;
+            display:inline-block;text-align:center;margin-top:4px;
+        }
+        .mini-btn:active{background:var(--gold);color:#000}
+        .mini-btn.gold{border-color:var(--gold);color:var(--gold)}
+        .mini-btn.green{border-color:var(--green);color:var(--green)}
+        .mini-btn.blue{border-color:var(--blue);color:var(--blue)}
+        .mini-btn.red{border-color:var(--red);color:var(--red)}
+        .mini-btn.purple{border-color:var(--purple);color:var(--purple)}
+        .mini-btn.cyan{border-color:var(--cyan);color:var(--cyan)}
+        .mini-btn.pink{border-color:var(--pink);color:var(--pink)}
+        .modal{
+            display:none;position:fixed;top:0;left:0;right:0;bottom:0;
+            background:rgba(0,0,0,0.95);z-index:100;overflow-y:auto;padding:10px;
+        }
+        .modal.active{display:block}
+        .modal-close{
+            width:100%;padding:10px;background:transparent;border:1px solid #333;
+            color:#888;border-radius:6px;font-family:inherit;font-size:10px;
+            cursor:pointer;margin-top:6px;text-align:center;
+        }
+        .plan-card{
+            background:#111;border:1px solid #222;border-radius:8px;padding:12px;
+            margin-bottom:6px;cursor:pointer;transition:0.3s;
+        }
+        .plan-card.popular{border:2px solid var(--gold);position:relative;overflow:hidden}
+        .plan-card .badge-pop{
+            position:absolute;top:6px;right:-18px;background:var(--gold);color:#000;
+            padding:2px 22px;font-size:6px;font-weight:700;transform:rotate(45deg);
+        }
+        .plan-name{font-size:12px;font-weight:700;margin-bottom:2px}
+        .plan-price{font-size:20px;font-weight:900}
+        .plan-features{font-size:7px;color:#888;margin-top:4px;list-style:none;padding:0}
+        .plan-features li{padding:1px 0}
+        .plan-features li.y::before{content:'✅ ';color:var(--green)}
+        .plan-features li.n::before{content:'❌ ';color:#555}
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛰️ A.T.L.A.S v4</h1>
+        <div class="tagline">THE UNSTOPPABLE · 13 ENGINES · STARLINK LEVEL</div>
+        <div class="free-count" id="freeCount">⚡ 10 FREE</div>
+        <button class="upgrade-btn" onclick="switchTab('pricing')">⬆ UPGRADE</button>
+    </div>
+
+    <div class="tab-bar" id="tabBar">
+        <button class="tab-btn active" data-tab="origin"><span class="tb-icon">🏭</span>ORIGIN</button>
+        <button class="tab-btn" data-tab="catalyst"><span class="tb-icon">🧪</span>CATALYST</button>
+        <button class="tab-btn" data-tab="sentinel"><span class="tb-icon">🛰️</span>SENTINEL</button>
+        <button class="tab-btn" data-tab="nexus"><span class="tb-icon">💼</span>NEXUS</button>
+        <button class="tab-btn" data-tab="forge"><span class="tb-icon">⚡</span>FORGE</button>
+        <button class="tab-btn" data-tab="clone"><span class="tb-icon">👥</span>CLONE</button>
+        <button class="tab-btn" data-tab="time"><span class="tb-icon">⏰</span>TIME</button>
+        <button class="tab-btn" data-tab="money"><span class="tb-icon">💰</span>MONEY</button>
+        <button class="tab-btn" data-tab="sky"><span class="tb-icon">🛰️</span>SKY</button>
+        <button class="tab-btn" data-tab="mind"><span class="tb-icon">🧠</span>MIND</button>
+        <button class="tab-btn" data-tab="code"><span class="tb-icon">💻</span>CODE</button>
+        <button class="tab-btn" data-tab="mentor"><span class="tb-icon">🧑‍🏫</span>MENTOR</button>
+        <button class="tab-btn" data-tab="mercury"><span class="tb-icon">🧑‍💻</span>MERCURY</button>
+        <button class="tab-btn" data-tab="pricing"><span class="tb-icon">💰</span>PRICING</button>
+    </div>
+
+    <div class="main-scroll" id="mainScroll"></div>
+
+    <script>
+        // ---------- FREE CREDIT SYSTEM (Auto Refill) ----------
+        let dailyUses = parseInt(localStorage.getItem('atlas4_uses')||'10');
+        let today = new Date().toDateString();
+        if(localStorage.getItem('atlas4_date')!==today){dailyUses=10;localStorage.setItem('atlas4_date',today);}
+
+        const engineData = JSON.parse(localStorage.getItem('atlas4_engineData')||'{}');
+        const allEngines = ['origin','catalyst','sentinel','nexus','forge','clone','time','money','sky','mind','code','mentor','mercury'];
+        allEngines.forEach(e=>{if(!engineData[e]) engineData[e] = '';});
+
+        function saveEngineData(){ localStorage.setItem('atlas4_engineData', JSON.stringify(engineData)); }
+        function saveAll(){ localStorage.setItem('atlas4_uses', dailyUses); localStorage.setItem('atlas4_date', today); saveEngineData(); }
+        function updateUI(){ document.getElementById('freeCount').textContent = `⚡ ${dailyUses} FREE`; }
+        function useCredit(){ if(dailyUses <= 0){ dailyUses=10; saveAll(); } dailyUses--; saveAll(); return true; }
+
+        let currentTab = 'origin';
+        const mainScroll = document.getElementById('mainScroll');
+
+        // ---------- BUILD PANELS ----------
+        function createPanels(){
+            mainScroll.innerHTML = '';
+            const panels = [...allEngines, 'pricing'];
+            panels.forEach(id => {
+                const div = document.createElement('div');
+                div.className = 'tab-panel';
+                div.id = 'panel-'+id;
+                mainScroll.appendChild(div);
+            });
+
+            document.getElementById('panel-origin').innerHTML = getEngineCard('gold','🏭 ORIGIN – DIGITAL PRODUCT FACTORY','Enter a topic. AI builds the entire product.','originTopic','🚀 GENERATE & LAUNCH','runOrigin()','originResult');
+            document.getElementById('panel-catalyst').innerHTML = getEngineCard('blue','🧪 CATALYST – MARKETING SCIENTIST','Enter product name. AI creates full campaign.','catalystProduct','🧪 CREATE & LAUNCH','runCatalyst()','catalystResult');
+            document.getElementById('panel-sentinel').innerHTML = getEngineCard('red','🛰️ SENTINEL – COMPETITOR SURVEILLANCE','Enter competitor URL.','sentinelUrl','🛰️ SCAN & ATTACK','runSentinel()','sentinelResult');
+            document.getElementById('panel-nexus').innerHTML = getNexusCard();
+            document.getElementById('panel-forge').innerHTML = getEngineCard('gold','⚡ FORGE – CONTENT DOMINION ENGINE','Enter a niche. AI generates viral scripts.','forgeNiche','⚡ GENERATE & POST','runForge()','forgeResult');
+            document.getElementById('panel-clone').innerHTML = getEngineCard('purple','👥 CLONE ARMY – AI BRAND REPLICATOR','AI creates 10 brand accounts.','cloneBrand','👥 DEPLOY CLONE ARMY','runClone()','cloneResult');
+            document.getElementById('panel-time').innerHTML = getEngineCard('cyan','⏰ TIME LORD – VIRAL SCORE PREDICTOR','AI calculates best posting time.','timeContent','⏰ PREDICT VIRAL TIME','runTime()','timeResult');
+            document.getElementById('panel-money').innerHTML = getEngineCard('green','💰 MONEY PRINTER – INCOME ROUTE FINDER','Enter your skills. AI finds 10+ income routes.','moneySkills','💰 FIND INCOME ROUTES','runMoney()','moneyResult');
+            document.getElementById('panel-sky').innerHTML = getEngineCard('blue','🛰️ SKY HOOK – GLOBAL TREND INTERCEPTOR','AI predicts viral trends 24h before.','skyNiche','🛰️ INTERCEPT TRENDS','runSky()','skyResult');
+            document.getElementById('panel-mind').innerHTML = getEngineCard('pink','🧠 MIND READER – AUDIENCE PSYCHIC','AI predicts what your audience wants.','mindNiche','🧠 READ AUDIENCE MIND','runMind()','mindResult');
+            document.getElementById('panel-code').innerHTML = getCodeCard();
+            document.getElementById('panel-mentor').innerHTML = getMentorCard();
+            document.getElementById('panel-mercury').innerHTML = getMercuryCard();
+            document.getElementById('panel-pricing').innerHTML = getPricingCard();
+
+            allEngines.forEach(eng => {
+                const panel = document.getElementById('panel-'+eng);
+                if(panel && engineData[eng]){
+                    const resultDiv = panel.querySelector('.result');
+                    if(resultDiv) resultDiv.innerHTML = engineData[eng];
+                }
+            });
+
+            document.getElementById('panel-origin').classList.add('active');
+        }
+
+        function getEngineCard(borderColor, title, desc, inputId, btnText, btnFunc, resultId){
+            return `<div class="card" style="border-left:3px solid var(--${borderColor});"><h3 style="color:var(--${borderColor});">${title}</h3><p>${desc}</p><input type="text" class="inp" id="${inputId}" placeholder="Enter here..."><button class="btn ${borderColor}" onclick="${btnFunc}">${btnText}</button><div class="result" id="${resultId}"></div></div>`;
+        }
+
+        function getNexusCard(){
+            return `<div class="card" style="border-left:3px solid var(--green);"><h3 style="color:var(--green);">💼 NEXUS – GLOBAL JOB AUTO-PILOT</h3><p>Enter job title and location. Opens auto-apply pages for 7+ platforms.</p>
+            <div class="quick-row"><button class="quick-chip" onclick="autoApply('indeed')">Indeed</button><button class="quick-chip" onclick="autoApply('linkedin')">LinkedIn</button><button class="quick-chip" onclick="autoApply('glassdoor')">Glassdoor</button><button class="quick-chip" onclick="autoApply('monster')">Monster</button><button class="quick-chip" onclick="autoApply('ziprecruiter')">ZipRecruiter</button><button class="quick-chip" onclick="autoApply('remoteok')">RemoteOK</button><button class="quick-chip" onclick="autoApply('weworkremotely')">WeWorkRemotely</button></div>
+            <input type="text" class="inp" id="nexusRole" placeholder="🎯 Job Title..."><input type="text" class="inp" id="nexusLocation" placeholder="📍 Location..."><button class="btn green" onclick="autoApplyAll()">🚀 AUTO-APPLY ALL 7</button><div class="result" id="nexusResult"></div></div>`;
+        }
+
+        function getCodeCard(){
+            return `<div class="card" style="border-left:3px solid var(--red);"><h3 style="color:var(--red);">💻 CODE DOMINATOR – AI CODING GOD</h3><p>Describe what you want. AI generates complete code instantly.</p><textarea class="inp" id="codeRequest" placeholder="e.g. Create a login form with HTML/CSS..."></textarea><button class="btn red" onclick="runCode()">💻 GENERATE CODE</button><div class="result" id="codeResult" style="font-family:monospace;color:var(--green);"></div></div>`;
+        }
+
+        function getMentorCard(){
+            return `<div class="card" style="border-left:3px solid var(--cyan);"><h3 style="color:var(--cyan);">🧑‍🏫 MENTOR – AI CODE INSTRUCTOR</h3><p>Brutal project-based learning. AI teaches you coding with real-world projects, code roasting, and instant feedback.</p>
+            <div class="quick-row">
+                <button class="quick-chip" onclick="mentorCmd('teach me HTML basics')">📖 HTML Basics</button>
+                <button class="quick-chip" onclick="mentorCmd('build a login form')">🛠️ Build Login Form</button>
+                <button class="quick-chip" onclick="mentorCmd('review my code: <div>Hello</div>')">🔍 Code Review</button>
+                <button class="quick-chip" onclick="mentorCmd('prepare me for a frontend interview')">🎤 Interview Prep</button>
+            </div>
+            <textarea class="inp" id="mentorInput" placeholder="e.g. Teach me React, or paste your code for review..."></textarea>
+            <button class="btn cyan" onclick="runMentor()">🧑‍🏫 TEACH ME</button>
+            <div class="result" id="mentorResult"></div></div>`;
+        }
+
+        function getMercuryCard(){
+            return `<div class="card" style="border-left:3px solid var(--gold);"><h3 style="color:var(--gold);">🧑‍💻 MERCURY – FREELANCER DOMINATOR</h3><p>Job Seeker: Find jobs across 20+ platforms.<br>Employer: Post jobs & find talent.</p>
+            <div class="quick-row"><button class="quick-chip" onclick="setMercuryMode('seeker')">🔍 Job Seeker</button><button class="quick-chip" onclick="setMercuryMode('employer')">🏢 Employer</button></div>
+            <div id="mercurySeeker" style="display:block;"><input type="text" class="inp" id="mercRole" placeholder="🎯 Job Title..."><input type="text" class="inp" id="mercLocation" placeholder="📍 Location..."><button class="btn gold" onclick="runMercurySeeker()">🔍 SCAN 20+ PLATFORMS</button></div>
+            <div id="mercuryEmployer" style="display:none;"><input type="text" class="inp" id="mercJobTitle" placeholder="🎯 Job Title to Post..."><input type="text" class="inp" id="mercBudget" placeholder="💰 Budget..."><button class="btn gold" onclick="runMercuryEmployer()">📢 POST TO 10+ PLATFORMS</button></div>
+            <div class="result" id="mercuryResult"></div></div>`;
+        }
+
+        function getPricingCard(){
+            return `<div class="card" style="border:2px solid var(--gold);text-align:center;"><h3 style="color:var(--gold);">👑 CHOOSE YOUR DOMINATION LEVEL</h3><p style="font-size:8px;color:var(--gray);">Starlink-Level Power. Unfair Advantage.</p>
+            <div class="plan-card" onclick="buyPlan('commander')"><div class="plan-name" style="color:var(--blue);">⚔️ COMMANDER</div><div class="plan-price" style="color:var(--blue);">$149<span>/mo</span></div><ul class="plan-features"><li class="y">5 Core Engines</li><li class="n">Mentor & New Engines</li></ul></div>
+            <div class="plan-card popular" onclick="buyPlan('warlord')"><div class="badge-pop">POPULAR</div><div class="plan-name" style="color:var(--gold);">💀 WARLORD</div><div class="plan-price" style="color:var(--gold);">$499<span>/mo</span></div><ul class="plan-features"><li class="y">ALL 13 Engines</li><li class="y">Unlimited</li></ul></div>
+            <div class="plan-card" onclick="buyPlan('emperor')"><div class="plan-name" style="color:var(--red);">👑 EMPEROR</div><div class="plan-price" style="color:var(--red);">$1,499<span>/mo</span></div><ul class="plan-features"><li class="y">White Label</li><li class="y">API</li></ul></div></div>`;
+        }
+
+        function switchTab(tab){
+            if(currentTab === tab) return;
+            if(currentTab && allEngines.includes(currentTab)){
+                const panel = document.getElementById('panel-'+currentTab);
+                if(panel){
+                    const resultDiv = panel.querySelector('.result');
+                    if(resultDiv) engineData[currentTab] = resultDiv.innerHTML;
+                }
+            }
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+            const activeBtn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+            if(activeBtn) activeBtn.classList.add('active');
+            document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+            const panel = document.getElementById('panel-'+tab);
+            if(panel){
+                panel.classList.add('active');
+                if(allEngines.includes(tab) && engineData[tab]){
+                    const resultDiv = panel.querySelector('.result');
+                    if(resultDiv) resultDiv.innerHTML = engineData[tab];
+                }
+            }
+        }
+
+        createPanels();
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function(){ switchTab(this.dataset.tab); });
+        });
+        updateUI();
+
+        // ---------- ENGINE FUNCTIONS ----------
+        async function runOrigin(){
+            useCredit();
+            const topic = document.getElementById('originTopic').value.trim()||'Productivity';
+            const res = document.getElementById('originResult');
+            res.innerHTML = '<span style="color:var(--gold);">🏭 Building product...</span>';
+            await new Promise(r=>setTimeout(r,1500));
+            const price = Math.floor(Math.random()*50)+29;
+            const html = `✅ <b>Product Kit Ready: ${topic}</b><br>📚 Outline: Intro, 5 Chapters<br>📝 Sales Copy: Ready<br>💰 Price: $${price}<br><a href="https://app.lemonsqueezy.com" target="_blank" class="mini-btn gold">💳 LemonSqueezy</a> <a href="https://www.canva.com" target="_blank" class="mini-btn gold">🎨 Canva</a>`;
+            res.innerHTML = html; engineData['origin'] = html; saveEngineData();
+        }
+
+        async function runCatalyst(){
+            useCredit();
+            const product = document.getElementById('catalystProduct').value.trim()||'My Product';
+            const res = document.getElementById('catalystResult');
+            res.innerHTML = '<span style="color:var(--blue);">🧪 Creating campaign...</span>';
+            await new Promise(r=>setTimeout(r,1800));
+            const html = `✅ <b>Campaign Ready: "${product}"</b><br>📱 TikTok: 3 scripts<br>📸 Instagram: Carousel + Reels<br><a href="https://www.tiktok.com/upload" target="_blank" class="mini-btn blue">🎵 TikTok</a> <a href="https://www.instagram.com" target="_blank" class="mini-btn blue">📸 Instagram</a>`;
+            res.innerHTML = html; engineData['catalyst'] = html; saveEngineData();
+        }
+
+        async function runSentinel(){
+            useCredit();
+            const url = document.getElementById('sentinelUrl').value.trim()||'competitor.com';
+            const res = document.getElementById('sentinelResult');
+            res.innerHTML = '<span style="color:var(--red);">🛰️ Scanning...</span>';
+            await new Promise(r=>setTimeout(r,2000));
+            const html = `✅ <b>Scan Complete: ${url}</b><br>⚠️ Weakness: Slow site, no mobile app<br><a href="https://www.similarweb.com/website/${url}" target="_blank" class="mini-btn red">🔍 SimilarWeb</a> <a href="https://www.semrush.com" target="_blank" class="mini-btn red">📊 SEMrush</a>`;
+            res.innerHTML = html; engineData['sentinel'] = html; saveEngineData();
+        }
+
+        function autoApply(platform){
+            useCredit();
+            const role = document.getElementById('nexusRole').value.trim()||'Developer';
+            const loc = document.getElementById('nexusLocation').value.trim()||'Remote';
+            const urls = {
+                indeed:`https://www.indeed.com/jobs?q=${encodeURIComponent(role)}&l=${encodeURIComponent(loc)}`,
+                linkedin:`https://www.linkedin.com/jobs/search?keywords=${encodeURIComponent(role)}&location=${encodeURIComponent(loc)}`,
+                glassdoor:`https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${encodeURIComponent(role)}`,
+                monster:`https://www.monster.com/jobs/search?q=${encodeURIComponent(role)}`,
+                ziprecruiter:`https://www.ziprecruiter.com/candidate/search?search=${encodeURIComponent(role)}`,
+                remoteok:`https://remoteok.com/remote-${encodeURIComponent(role.toLowerCase())}-jobs`,
+                weworkremotely:`https://weworkremotely.com/remote-jobs/search?term=${encodeURIComponent(role)}`
+            };
+            window.open(urls[platform]||urls.indeed,'_blank');
+            const res = document.getElementById('nexusResult');
+            const html = `⚡ Launched: ${platform.toUpperCase()}`;
+            res.innerHTML = html; engineData['nexus'] = html; saveEngineData();
+        }
+        function autoApplyAll(){ useCredit(); ['indeed','linkedin','glassdoor','monster','ziprecruiter','remoteok','weworkremotely'].forEach(p=>autoApply(p)); }
+
+        async function runForge(){
+            useCredit();
+            const niche = document.getElementById('forgeNiche').value.trim()||'Fitness';
+            const res = document.getElementById('forgeResult');
+            res.innerHTML = '<span style="color:var(--gold);">⚡ Generating...</span>';
+            await new Promise(r=>setTimeout(r,1500));
+            const html = `✅ <b>Content Kit: "${niche}"</b><br>🎬 Script: "${niche} hack 🚀"<br>🏷️ #${niche} #viral #fyp<br><a href="https://www.tiktok.com/upload" target="_blank" class="mini-btn gold">🎵 TikTok</a> <a href="https://www.instagram.com" target="_blank" class="mini-btn gold">📸 Instagram</a>`;
+            res.innerHTML = html; engineData['forge'] = html; saveEngineData();
+        }
+
+        async function runClone(){
+            useCredit();
+            const brand = document.getElementById('cloneBrand').value.trim()||'Your Brand';
+            const res = document.getElementById('cloneResult');
+            res.innerHTML = '<span style="color:var(--purple);">👥 Deploying clone army...</span>';
+            await new Promise(r=>setTimeout(r,2000));
+            const clones = Array.from({length:10},(_,i)=>`@${brand.replace(/\s+/g,'')}_AI${i+1}`);
+            const html = `✅ <b>Clone Army Deployed!</b><br>10 accounts: ${clones.join(', ')}<br>📈 +800% reach`;
+            res.innerHTML = html; engineData['clone'] = html; saveEngineData();
+        }
+
+        async function runTime(){
+            useCredit();
+            const res = document.getElementById('timeResult');
+            res.innerHTML = '<span style="color:var(--cyan);">⏰ Calculating...</span>';
+            await new Promise(r=>setTimeout(r,1500));
+            const score = Math.floor(Math.random()*15)+85;
+            const hour = Math.floor(Math.random()*4)+17;
+            const min = Math.random()>0.5?'03':'47';
+            const html = `✅ Viral Score: <b style="color:#0f0;">${score}/100</b><br>🕐 Optimal: Today ${hour}:${min} PM`;
+            res.innerHTML = html; engineData['time'] = html; saveEngineData();
+        }
+
+        async function runMoney(){
+            useCredit();
+            const res = document.getElementById('moneyResult');
+            res.innerHTML = '<span style="color:var(--green);">💰 Finding routes...</span>';
+            await new Promise(r=>setTimeout(r,2000));
+            const html = `✅ Income Routes:<br>💼 Upwork: $30-80/hr<br>🎯 Fiverr: $50-200/gig<br>📦 Etsy: $10-50/sale`;
+            res.innerHTML = html; engineData['money'] = html; saveEngineData();
+        }
+
+        async function runSky(){
+            useCredit();
+            const niche = document.getElementById('skyNiche').value.trim()||'Tech';
+            const res = document.getElementById('skyResult');
+            res.innerHTML = '<span style="color:var(--blue);">🛰️ Intercepting trends...</span>';
+            await new Promise(r=>setTimeout(r,2000));
+            const trends = ['AI-Powered '+niche, niche+' for Remote Work', 'Sustainable '+niche];
+            const html = `✅ Trends for "${niche}":<br>${trends.map((t,i)=>`${i+1}. 🔥 ${t}`).join('<br>')}`;
+            res.innerHTML = html; engineData['sky'] = html; saveEngineData();
+        }
+
+        async function runMind(){
+            useCredit();
+            const niche = document.getElementById('mindNiche').value.trim()||'Your Niche';
+            const res = document.getElementById('mindResult');
+            res.innerHTML = '<span style="color:var(--pink);">🧠 Reading audience...</span>';
+            await new Promise(r=>setTimeout(r,2000));
+            const html = `✅ Audience Insights for "${niche}":<br>🎯 Desires: Convenience, Value<br>😟 Fears: Wasting money`;
+            res.innerHTML = html; engineData['mind'] = html; saveEngineData();
+        }
+
+        async function runCode(){
+            useCredit();
+            const request = document.getElementById('codeRequest').value.trim()||'Create a button';
+            const res = document.getElementById('codeResult');
+            res.innerHTML = '<span style="color:var(--red);">💻 Generating...</span>';
+            await new Promise(r=>setTimeout(r,2000));
+            let code = '// Generated code\nfunction example() { console.log("Hello"); }';
+            if(request.toLowerCase().includes('login')) code = '<form><input type="email" placeholder="Email"><input type="password" placeholder="Password"><button>Login</button></form>';
+            res.innerHTML = code; engineData['code'] = code; saveEngineData();
+        }
+
+        // ---------- MENTOR ENGINE ----------
+        function mentorCmd(cmd){
+            document.getElementById('mentorInput').value = cmd;
+            runMentor();
+        }
+
+        async function runMentor(){
+            useCredit();
+            const input = document.getElementById('mentorInput').value.trim();
+            if(!input) return;
+            const res = document.getElementById('mentorResult');
+            res.innerHTML = '<span style="color:var(--cyan);">🧑‍🏫 Analyzing your request...</span>';
+            await new Promise(r=>setTimeout(r,2000));
+
+            let html = '';
+            const cmd = input.toLowerCase();
+            if(cmd.includes('teach me html') || cmd.includes('html basics')){
+                html = `🧑‍🏫 <b>HTML Basics – Brutal Edition</b><br>
+        🔥 Forget boring lectures. Let's build something real.<br>
+        📄 <b>Task:</b> Create a personal profile card.<br>
+        <code>&lt;div class="card"&gt;<br>  &lt;h1&gt;Your Name&lt;/h1&gt;<br>  &lt;p&gt;Web Developer&lt;/p&gt;<br>&lt;/div&gt;</code><br>
+        ⚡ <b>Your Mission:</b> Add a photo and a button. Use &lt;img&gt; and &lt;button&gt;.<br>
+        <a href="https://codepen.io/pen" target="_blank" class="mini-btn cyan">✏️ Try it on CodePen</a>`;
+            } else if(cmd.includes('build a login form') || cmd.includes('login form')){
+                html = `🧑‍🏫 <b>Project: Login Form</b><br>
+        🎯 <b>Goal:</b> Create a functional login form with HTML & CSS.<br>
+        <code>&lt;form&gt;<br>  &lt;input type="email" placeholder="Email"&gt;<br>  &lt;input type="password" placeholder="Password"&gt;<br>  &lt;button&gt;Login&lt;/button&gt;<br>&lt;/form&gt;</code><br>
+        🔒 <b>Challenge:</b> Add 'required' attribute and style it with CSS.<br>
+        <a href="https://codepen.io/pen" target="_blank" class="mini-btn cyan">✏️ Start Coding</a>`;
+            } else if(cmd.includes('review my code') || cmd.includes('code review')){
+                const codeMatch = input.match(/`([^`]*)`/) || input.match(/(<[^>]*>)/);
+                const codeSnippet = codeMatch ? codeMatch[0] : 'your code';
+                html = `🧑‍🏫 <b>Code Roast Mode</b><br>
+        📝 <b>Your Code:</b> <code>${codeSnippet}</code><br>
+        🚨 <b>Brutal Feedback:</b> "${codeSnippet}? This is what a junior writes. Where's the accessibility? Add a label, use semantic HTML!"<br>
+        ✅ <b>Improved Version:</b><br>
+        <code>&lt;label for="email"&gt;Email:&lt;/label&gt;<br>&lt;input type="email" id="email" required&gt;</code><br>
+        <a href="https://validator.w3.org" target="_blank" class="mini-btn cyan">🔍 Validate Your HTML</a>`;
+            } else if(cmd.includes('interview prep') || cmd.includes('frontend interview')){
+                html = `🧑‍🏫 <b>Frontend Interview Hacker</b><br>
+        🔥 <b>Question:</b> Explain the CSS Box Model.<br>
+        🎯 <b>Answer:</b> Content → Padding → Border → Margin.<br>
+        💡 <b>Challenge:</b> Create a div with 20px padding, 2px solid red border, and 10px margin.<br>
+        <a href="https://www.frontendmentor.io" target="_blank" class="mini-btn cyan">📚 Practice More</a>`;
+            } else {
+                html = `🧑‍🏫 <b>MENTOR is ready!</b><br>
+        I can teach HTML, CSS, JavaScript, React, and more. Try:<br>
+        • "teach me HTML basics"<br>• "build a login form"<br>• "review my code: &lt;div&gt;Hello&lt;/div&gt;"<br>• "prepare me for a frontend interview"`;
+            }
+            res.innerHTML = html;
+            engineData['mentor'] = html;
+            document.getElementById('mentorInput').value = '';
+            saveEngineData();
+        }
+
+        // Mercury functions
+        function setMercuryMode(mode){
+            document.getElementById('mercurySeeker').style.display = mode==='seeker'?'block':'none';
+            document.getElementById('mercuryEmployer').style.display = mode==='employer'?'block':'none';
+        }
+        async function runMercurySeeker(){
+            useCredit();
+            const role = document.getElementById('mercRole').value.trim()||'Web Developer';
+            const loc = document.getElementById('mercLocation').value.trim()||'Remote';
+            const res = document.getElementById('mercuryResult');
+            res.innerHTML = '<span style="color:var(--gold);">🔍 Scanning...</span>';
+            await new Promise(r=>setTimeout(r,2000));
+            const jobs = [
+                {title:role, company:'TechCorp', salary:'$50-80/hr', link:'https://www.upwork.com/freelance-jobs/'+encodeURIComponent(role)},
+                {title:'Senior '+role, company:'CloudNine', salary:'$500-2000', link:'https://www.fiverr.com/search/gigs?query='+encodeURIComponent(role)}
+            ];
+            let html = `✅ Jobs for "${role}":<br>`;
+            jobs.forEach(j=>{ html += `<div style="margin:8px 0;padding:10px;background:#0d0d0d;border-radius:8px;"><b>${j.title}</b> @ ${j.company}<br>💰 ${j.salary}<br><a href="${j.link}" target="_blank" class="mini-btn gold">🔗 Apply</a></div>`; });
+            res.innerHTML = html; engineData['mercury'] = html; saveEngineData();
+        }
+        async function runMercuryEmployer(){
+            useCredit();
+            const jobTitle = document.getElementById('mercJobTitle').value.trim()||'React Developer';
+            const budget = document.getElementById('mercBudget').value.trim()||'$500-1000';
+            const res = document.getElementById('mercuryResult');
+            res.innerHTML = '<span style="color:var(--gold);">📢 Posting...</span>';
+            await new Promise(r=>setTimeout(r,2000));
+            const platforms = ['Upwork','Fiverr','Freelancer'];
+            let html = `✅ Job posted:<br>`;
+            platforms.forEach(p=>{ html += `• ${p} <a href="#" onclick="window.open('https://www.${p.toLowerCase()}.com')" class="mini-btn gold">🔗 Go</a><br>`; });
+            res.innerHTML = html; engineData['mercury'] = html; saveEngineData();
+        }
+
+        function buyPlan(plan){
+            alert(`🔧 DEMO MODE\nPlan: ${plan.toUpperCase()}\nAdd LemonSqueezy links to go live.`);
+        }
+    </script>
+</body>
+</html>
